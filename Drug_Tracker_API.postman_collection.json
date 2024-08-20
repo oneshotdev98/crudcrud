@@ -1,0 +1,343 @@
+{
+	"info": {
+		"name": "Drug Tracker API",
+		"description": "API collection for Drug Search and Tracker service",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"register"
+							]
+						},
+						"description": "Register a new user account"
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"login"
+							]
+						},
+						"description": "Login and receive authentication token"
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"response": []
+				},
+				{
+					"name": "Logout User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"logout"
+							]
+						},
+						"description": "Logout and invalidate current token"
+					},
+					"response": []
+				}
+			],
+			"description": "User authentication endpoints"
+		},
+		{
+			"name": "Drug Search",
+			"item": [
+				{
+					"name": "Search Drugs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/drugs/search?drug_name=aspirin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"drugs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "drug_name",
+									"value": "aspirin",
+									"description": "Drug name to search for"
+								}
+							]
+						},
+						"description": "Search for drugs using RxNorm API. Public endpoint with rate limiting (60 requests/minute)"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Drugs - Ibuprofen",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/drugs/search?drug_name=ibuprofen",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"drugs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "drug_name",
+									"value": "ibuprofen"
+								}
+							]
+						},
+						"description": "Example search for ibuprofen"
+					},
+					"response": []
+				}
+			],
+			"description": "Public drug search endpoints (rate-limited)"
+		},
+		{
+			"name": "User Medications",
+			"item": [
+				{
+					"name": "Get User Medications",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Retrieve all medications from user's list"
+					},
+					"response": []
+				},
+				{
+					"name": "Add Medication",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rxcui\": \"1191\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Add a drug to user's medication list. Use rxcui from drug search results."
+					},
+					"response": []
+				},
+				{
+					"name": "Add Medication - Example 2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rxcui\": \"5640\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Add another medication example"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Medication",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{auth_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/medications/1191",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications",
+								"1191"
+							]
+						},
+						"description": "Delete a medication from user's list by rxcui"
+					},
+					"response": []
+				}
+			],
+			"description": "User medication management endpoints (requires authentication)"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "auth_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+
